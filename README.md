@@ -114,7 +114,8 @@ reusing a key with a different request is `409 idempotency_conflict`. Evaluation
 `HM_EVALUATION_RETENTION_SECONDS` (default 30 days, at most 400) and carry no content. Optional:
 `HM_POLICY_OVERLAYS` (`{tenant: {profileId: PolicyOverlay}}`, tighten-only; a tenant with an
 overlay can pin only the overlay's revision), the `AI` binding (Clef; without it, classification
-is unavailable and the profile's failure mode applies), `HM_AI_GATEWAY_ID` and the
+is unavailable and the profile's failure mode applies; every call site and the Babbit migration
+status are in [ai.md](docs/implementation/ai.md)), `HM_AI_GATEWAY_ID` and the
 `TENANT_RATE_LIMITER` rate-limiting binding. Logs are JSON lines with fixed event names and
 content-free fields only.
 
