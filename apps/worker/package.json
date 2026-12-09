@@ -7,7 +7,7 @@
   "scripts": {
     "test": "vitest run",
     "typecheck": "tsc -p tsconfig.json --noEmit",
-    "dev": "wrangler dev"
+    "dev": "cf dev"
   },
   "dependencies": {
     "@gmacko/hall-monitor-clairic": "workspace:*",
@@ -30,6 +30,7 @@
     "@gmacko/hall-monitor-client": "workspace:*",
     "@gmacko/hall-monitor-shadow-report": "workspace:*",
     "@gmacko/hall-monitor-test-fixtures": "workspace:*",
+    "cf": "1.0.0-rc.7",
     "typescript": "catalog:",
     "vitest": "catalog:",
     "wrangler": "catalog:"

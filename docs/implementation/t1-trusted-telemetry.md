@@ -32,11 +32,11 @@ T1 deliberately does not persist raw events, not even to WAE; its only supported
 
 **A.** Create district-specific HMAC secrets (at least 32 random printable ASCII characters) **per tenant**, never shared between tenants. Keep them in the organization's secret store; don't commit them into repository files.
 
-**B.** Deploy the collector separately using `apps/telemetry-worker/wrangler.jsonc`. It has no external route:
+**B.** Deploy the collector separately using `apps/telemetry-worker/cloudflare.config.ts`. It has no external route:
 
 ~~~sh
 cd apps/telemetry-worker
-pnpm exec wrangler deploy
+pnpm exec cf deploy
 # Only after independent district approval:
 # wrangler secret put HM_TELEMETRY_ACCEPT  # value: validate_only
 # wrangler secret put HM_TELEMETRY_TENANTS # JSON with permitted tenant grants
@@ -56,15 +56,13 @@ A synthetic example of the secret JSON **shape** (NOT a usable credential):
 
 Actual tenant identifiers and permitted age bands require authorization. **Do not enable `g6_8`, `k5` or other data about under-13 children until the district's specific FERPA/COPPA and processor review is approved.** No student cohort is automatically authorized by a code sample.
 
-**C.** In the source Hall Monitor Worker Wrangler config, intentionally add an internal service binding *only for the approved deployment*:
+**C.** In the source Hall Monitor Cloudflare config, intentionally add an internal service binding *only for the approved deployment*:
 
-~~~json
-"services": [
-  { "binding": "METRICS_COLLECTOR", "service": "hall-monitor-telemetry" }
-]
+~~~ts
+METRICS_COLLECTOR: bindings.worker({ worker: "hall-monitor-telemetry" }),
 ~~~
 
-The default source `apps/worker/wrangler.jsonc` does **not** include this binding. Set source Worker secrets `HM_TELEMETRY_TENANTS` (same approved grants), `HM_TELEMETRY_ENABLED=true`. The existing `scripts/deploy-worker.mjs` uploads only secrets provided in the deploying environment, leaving previously set secrets unchanged; to turn telemetry **off**, rotate/remove the opt-in secret or explicitly set it to `false` and disable the binding. For a completely disabled deployment, omit the binding and do not set the secrets.
+The default source `apps/worker/cloudflare.config.ts` does **not** include this binding. Set source Worker secrets `HM_TELEMETRY_TENANTS` (same approved grants), `HM_TELEMETRY_ENABLED=true`. The existing `scripts/deploy-worker.mjs` uploads only secrets provided in the deploying environment, leaving previously set secrets unchanged; to turn telemetry **off**, rotate/remove the opt-in secret or explicitly set it to `false` and disable the binding. For a completely disabled deployment, omit the binding and do not set the secrets.
 
 **D.** Run a synthetic test and verify the collector returns `202` with `{"code":"validated_not_persisted","accepted":N,"persisted":false}`. There is **no** historical query endpoint and the receiver keeps no event record. Never call successful validation “durable telemetry”.
 

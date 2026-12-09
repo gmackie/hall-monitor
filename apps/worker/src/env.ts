@@ -10,7 +10,7 @@ export interface RateLimiter {
 
 /**
  * The Worker's bindings and configuration. Everything but `HM_AUDIENCE` is deployed as a secret,
- * so a deploy never overwrites it (see wrangler.jsonc); only `HM_DIGEST_KEY` is confidential.
+ * independently of the bindings in cloudflare.config.ts. `HM_DIGEST_KEY` is confidential.
  */
 export interface Env {
   /** Per-tenant idempotency records and receipts. */

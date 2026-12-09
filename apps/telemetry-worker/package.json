@@ -15,6 +15,7 @@
   "devDependencies": {
     "@cloudflare/vitest-plugin": "catalog:",
     "@cloudflare/workers-types": "catalog:",
+    "cf": "1.0.0-rc.7",
     "typescript": "catalog:",
     "vitest": "catalog:",
     "wrangler": "catalog:"

@@ -6,7 +6,12 @@
   "packageManager": "pnpm@12.21.0",
   "engines": {
     "node": "^26.13.1",
-    "pnpm": "^12.21.0"
+    "pnpm": "^12.21.0",
+    "runtime": {
+      "name": "node",
+      "version": "26.13.1",
+      "onFail": "download"
+    }
   },
   "scripts": {
     "typecheck": "tsc -p tsconfig.json --noEmit && tsc -p apps/worker/tsconfig.json --noEmit && tsc -p apps/telemetry-worker/tsconfig.json --noEmit && tsc -p apps/admin/tsconfig.json --noEmit",
