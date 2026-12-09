@@ -30,9 +30,8 @@ stages:
         config:
           workerName: hall-monitor-beta
           appDir: apps/worker
-          configPath: apps/worker/wrangler.jsonc
-          buildCommand: pnpm install --frozen-lockfile
-          deployCommand: pnpm exec wrangler deploy --name hall-monitor-beta --domain hall-monitor-beta.gmac.io
+          deployTool: cf
+          cfMode: beta
           syncSecrets: true
           healthCheckUrl: https://hall-monitor-beta.gmac.io/v1/health
   - name: production
@@ -45,9 +44,7 @@ stages:
         config:
           workerName: hall-monitor
           appDir: apps/worker
-          configPath: apps/worker/wrangler.jsonc
-          buildCommand: pnpm install --frozen-lockfile
-          deployCommand: pnpm exec wrangler deploy --domain hall-monitor.gmac.io
+          deployTool: cf
           syncSecrets: true
           # The production health probe ForgeGraph runs after a deploy, and that its delivery
           # receipts to Kanbanger cite; the top-level `health` block does not set it.
@@ -64,9 +61,7 @@ stages:
         config:
           workerName: hall-monitor-admin
           appDir: apps/admin
-          configPath: apps/admin/wrangler.jsonc
-          buildCommand: pnpm install --frozen-lockfile
-          deployCommand: pnpm exec wrangler deploy --domain hall-monitor-admin.gmac.io
+          deployTool: cf
           syncSecrets: true
 
 health:

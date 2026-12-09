@@ -134,11 +134,9 @@ traffic under the [launch checklist](docs/launch/launch-checklist.md).
 
 ## Deploying
 
-Production is deployed by ForgeGraph (`.forgegraph.yaml`): a merge to `main` runs `wrangler
-deploy` from a ForgeGraph node once CI is green, then copies the stage's secrets to the Worker.
+Production is deployed by ForgeGraph (`.forgegraph.yaml`): a merge to `main` builds and deploys the Worker with `cf` after CI passes, using the production stage's secrets.
 Everything the Worker reads except `HM_AUDIENCE` (`HM_DIGEST_KEY`, `HM_TRUSTED_ISSUERS`,
-`HM_POLICY_OVERLAYS`, `HM_TENANT_MODES`, `HM_AI_GATEWAY_ID`) is a Worker secret, because a deploy
-replaces the Worker's `vars` with `wrangler.jsonc`'s and never touches secrets. `HM_DIGEST_KEY` is
+`HM_POLICY_OVERLAYS`, `HM_TENANT_MODES`, `HM_AI_GATEWAY_ID`) is supplied as a Worker secret declared in `cloudflare.config.ts`. `HM_DIGEST_KEY` is
 required: without it every evaluation is refused. To deploy by hand instead, run
 `node scripts/deploy-worker.mjs`, which uploads whichever of those settings are set in its
 environment with the new version and keeps the rest.

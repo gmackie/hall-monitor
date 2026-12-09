@@ -1,9 +1,9 @@
-// Deploys apps/worker by hand with `wrangler deploy`, uploading the Worker's per-deployment
+// Deploys apps/worker by hand with `cf deploy`, uploading the Worker's per-deployment
 // configuration with the new version. ForgeGraph's production deploy does the same with its own
 // steps (see .forgegraph.yaml); CI runs this with --dry-run to check the bundle.
 //
 // The issuer keys, policy overlays, tenant modes and AI Gateway ID differ per deployment, so they
-// are not in wrangler.jsonc, whose `vars` every deploy would overwrite. They are Worker secrets
+// are not in cloudflare.config.ts, whose `vars` every deploy would overwrite. They are Worker secrets
 // instead, which a deploy never deletes. Each one set in this process's environment is uploaded
 // with the version (`--secrets-file`, applied additively); one left unset keeps its current value.
 //
@@ -36,10 +36,11 @@ const dir = mkdtempSync(join(tmpdir(), "hm-deploy-"));
 const secretsFile = join(dir, "secrets.json");
 writeFileSync(secretsFile, JSON.stringify(secrets), { mode: 0o600 });
 try {
-  const args = ["exec", "wrangler", "deploy", "--secrets-file", secretsFile];
-  for (const domain of values.domain ?? []) args.push("--domain", domain);
+  const args = ["exec", "cf", "deploy", "--secrets-file", secretsFile];
   if (values["dry-run"]) args.push("--dry-run");
-  execFileSync("pnpm", args, { cwd: worker, stdio: "inherit" });
+  const env = { ...process.env };
+  if (values.domain?.length) env.HALL_MONITOR_DEPLOY_DOMAINS = JSON.stringify(values.domain);
+  execFileSync("pnpm", args, { cwd: worker, stdio: "inherit", env });
 } finally {
   rmSync(dir, { recursive: true, force: true });
 }

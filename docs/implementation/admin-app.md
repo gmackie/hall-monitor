@@ -141,11 +141,11 @@ production learner content for labelling. That would need the approvals in
 The console is the `admin-worker` target of ForgeGraph's `production` stage (`.forgegraph.yaml`).
 ForgeGraph allows only the development, staging, beta and production stages, so the console isn't
 a stage of its own. It deploys with the evaluation Worker on every production release. The target
-runs `pnpm exec wrangler deploy --domain hall-monitor-admin.gmac.io` from `apps/admin`. The
+uses `cf` from `apps/admin`, with `hall-monitor-admin.gmac.io` in `cloudflare.config.ts`. The
 production stage's secrets sync to both Workers. `HM_ADMIN_BOOTSTRAP_EMAILS` belongs to the
 console; the console ignores the others.
 
-These resources already exist in the account, and their IDs are in the wrangler configs:
+These resources already exist in the account, and their IDs are in the Cloudflare configs:
 
 | Resource | Name | Bound by |
 |---|---|---|
@@ -158,7 +158,7 @@ Apply new migrations (`apps/admin/migrations/`) before deploying code that uses 
 
 ```sh
 cd apps/admin
-pnpm exec wrangler d1 migrations apply hm-control --remote
+pnpm db:migrate
 ```
 
 `0001` and `0002` are already applied and recorded in `d1_migrations`.

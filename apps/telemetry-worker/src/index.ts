@@ -54,7 +54,7 @@ export async function handleTelemetry(request: Request, env: TelemetryEnv): Prom
 /**
  * An authenticated *validate-and-discard* T1 receiver for service bindings.
  * No event data is logged, persisted, forwarded or exported. Public access is
- * separately prohibited in wrangler.jsonc (workers_dev=false and no routes).
+ * disabled in cloudflare.config.ts, which keeps the receiver accessible through its service binding.
  * Tenant-specific HMAC prevents unauthenticated injection if deployed wrongly.
  */
 async function handleValidateOnly(request: Request, env: TelemetryEnv): Promise<Response> {

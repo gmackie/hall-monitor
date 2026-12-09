@@ -43,7 +43,7 @@ When a delivery cannot be kept (capacity), expires past its horizon, is revoked,
 
 ### Configuration (separate opt-in; v1 is untouched)
 
-Producer, as Worker secrets (never in `wrangler.jsonc`, never defaulted):
+Producer, as Worker secrets (never in `cloudflare.config.ts`, never defaulted):
 
 * `HM_TELEMETRY_V2_ENABLED` — the exact string `true`.
 * `HM_TELEMETRY_V2_TENANTS` — `{ "<tenant>": { "source", "gradeBands", "signingKey", "producerRevision" } }`. Strict: unknown fields invalidate the whole setting. A v1 `HM_TELEMETRY_TENANTS` grant does not enrol a tenant for v2, and a v2 grant does not enable v1.
@@ -72,7 +72,7 @@ Test seams: `IdempotencyStore` exposes protected `producerGrants`, `collector`, 
 |---|---|
 | `apps/telemetry-worker/src/index.ts` | protocol router: v1 validate-and-discard (unchanged) and the opt-in v2 route |
 | `apps/telemetry-worker/src/store.ts` | `TelemetryAggregateStore`: one SQLite Durable Object per tenant |
-| `apps/telemetry-worker/wrangler.jsonc` | the `AGGREGATES` DO binding and migration; still no route, no `workers.dev` |
+| `apps/telemetry-worker/cloudflare.config.ts` | the `AGGREGATES` DO binding and SQLite export; still no route, no `workers.dev` |
 | `scripts/deploy-telemetry-worker.mjs` | **dry-run only** bundle and posture gate (also in both CI workflows) |
 
 ### Route and enablement
@@ -132,7 +132,7 @@ An occurrence is accepted only if it is no more than **24 h** old (`TELEMETRY_V2
 
 ### Server-owned configuration
 
-Receiver secret `HM_TELEMETRY_V2_CONFIG` (not in `wrangler.jsonc`, never defaulted), supplied by an authorized operator:
+Receiver secret `HM_TELEMETRY_V2_CONFIG` (not in `cloudflare.config.ts`, never defaulted), supplied by an authorized operator:
 
 ```json
 { "<tenant>": {

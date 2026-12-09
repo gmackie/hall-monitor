@@ -7,7 +7,7 @@ Workers that have the binding, and why the binding is **not yet** Babbit.
 ## Status
 
 `env.AI` is still Cloudflare's Workers AI binding (`"ai": { "binding": "AI" }` in
-[apps/worker/wrangler.jsonc](../../apps/worker/wrangler.jsonc)). Moving it to
+[apps/worker/cloudflare.config.ts](../../apps/worker/cloudflare.config.ts)). Moving it to
 [Babbit](https://git.forgegraf.com/gmackie/babbit) (the `babbit` Worker, entrypoint `AiBinding`)
 is blocked by the three issues under [Blockers](#blockers). Until they are resolved, do not swap the
 binding. Once it is Babbit, logs and dashboards for every call are at <https://babbit.gmac.io>.
@@ -16,16 +16,13 @@ binding. Once it is Babbit, logs and dashboards for every call are at <https://b
 
 | Worker | Deployed by | Has `AI` | Babbit `caller` (when migrated) |
 |---|---|---|---|
-| `hall-monitor` (production) | ForgeGraph stage `production`, `pnpm exec wrangler deploy --domain hall-monitor.gmac.io` in `apps/worker` | yes | `hall-monitor` |
-| `hall-monitor-beta` | ForgeGraph stage `beta`, `pnpm exec wrangler deploy --name hall-monitor-beta --domain hall-monitor-beta.gmac.io` in `apps/worker` | yes, same `wrangler.jsonc` | `hall-monitor-beta` |
+| `hall-monitor` (production) | ForgeGraph stage `production`, `cf deploy` in `apps/worker` | yes | `hall-monitor` |
+| `hall-monitor-beta` | ForgeGraph stage `beta`, `cf deploy --mode beta` in `apps/worker` | yes, using the beta mode | `hall-monitor-beta` |
 | `hall-monitor-admin` (`apps/admin`) | ForgeGraph stage `production`, target `admin-worker` | no | none |
 | `hall-monitor-telemetry` (`apps/telemetry-worker`) | not in `.forgegraph.yaml` | no | none |
 
-Beta and production deploy the same `wrangler.jsonc`; beta only overrides the name with `--name`.
-A service binding's `props` cannot be overridden on the command line, so one `services` entry
-would log both Workers under one caller. Giving beta its own caller needs a `"env": { "beta": … }`
-block in `wrangler.jsonc` (which must repeat every binding, since bindings are not inherited) and a
-beta `deployCommand` of `--env beta` in `.forgegraph.yaml`.
+Production and beta use the same `cloudflare.config.ts` with the Worker name and domain
+selected by mode. A service binding can use the selected Worker name as its Babbit caller.
 
 ## Call sites
 
@@ -100,18 +97,13 @@ bodies. Errors come back as `Error` with a message; `bindingFailureKind` falls b
 
 ## The binding once unblocked
 
-Replace the `"ai"` block in `apps/worker/wrangler.jsonc` with:
+Replace the `AI` binding in `apps/worker/cloudflare.config.ts` with:
 
-```jsonc
-"services": [
-  { "binding": "AI", "service": "babbit", "entrypoint": "AiBinding", "props": { "caller": "hall-monitor" } }
-]
+```ts
+AI: bindings.worker({ worker: "babbit", exportName: "AiBinding", props: { caller: name } }),
 ```
 
-and give beta `"caller": "hall-monitor-beta"` as described under
-[Workers and callers](#workers-and-callers). Wrangler 4.164.0 (the catalog version) accepts `props`
-on service bindings. Keep `env.AI` typed as `WorkersAiBinding` in `env.ts`. The repo does not use
-`wrangler types`, so no generated type changes.
+The config selects `name` from the current Worker mode. Keep `env.AI` typed as `WorkersAiBinding` in `env.ts`.
 
 ## Adding a new AI call
 
