@@ -16,21 +16,7 @@ export default defineConfig(({ mode }) => {
 			env: {
 				HM_DIGEST_KEY: bindings.secret(),
 				HM_TRUSTED_ISSUERS: bindings.secret(),
-				HM_POLICY_OVERLAYS: bindings.secret(),
-				HM_TENANT_MODES: bindings.secret(),
-				HM_AI_GATEWAY_ID: bindings.secret(),
-				HM_DECISION_PACK: bindings.secret(),
-				HM_GOVERNANCE: bindings.secret(),
-				HM_GOVERNANCE_ACCOUNT_ID: bindings.secret(),
-				HM_GOVERNANCE_WORKER_NAME: bindings.secret(),
-				HM_TELEMETRY_ENABLED: bindings.secret(),
-				HM_TELEMETRY_TENANTS: bindings.secret(),
-				HM_TELEMETRY_V2_ENABLED: bindings.secret(),
-				HM_TELEMETRY_V2_TENANTS: bindings.secret(),
-				HM_TELEMETRY_V2_RETENTION: bindings.secret(),
-				HM_TELEMETRY_OUTBOX_MAX_ROWS: bindings.secret(),
-				HM_TELEMETRY_OUTBOX_MAX_BYTES: bindings.secret(),
-				HM_TELEMETRY_RETRY_HORIZON_SECONDS: bindings.secret(),
+				// Stage secrets supply optional policy, governance and telemetry settings.
 				HM_AUDIENCE: bindings.text("hall-monitor"),
 				CONFIG_POINTER: bindings.kv({
 					id: "63a4bbe7192c447b9aaa22f0f6d6885b",
